@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pathwise</title>
+<meta name="claude:search" content="Pathwise is a personal learning planner. You add topics you care about and write your own flashcards; a transparent rule-based engine builds a daily, weekly and monthly plan using retrieval practice, spaced review and topic mixing. Every recommendation has a Why this? breakdown, and the engine weights can be tuned. Looks like a clean card-based study planner, similar to a spaced-repetition app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f0e3;--sf:#fffdf7;--tx:#1e2230;--mu:#5d6172;--bd:#d9d2bf;--ac:#2f8f77;--ac2:color-mix(in srgb,var(--ac) 14%,var(--sf));--wn:#b4541a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171815;--sf:#22231f;--tx:#ecebe4;--mu:#9a9990;--bd:#3a3b35;--wn:#e0925a}}
+:root[data-theme=dark]{--bg:#171815;--sf:#22231f;--tx:#ecebe4;--mu:#9a9990;--bd:#3a3b35;--wn:#e0925a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(30,34,48,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(30,34,48,.05) 1px,transparent 1px);background-size:24px 24px;color:var(--tx);font:var(--fs,16px)/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 8px}p{margin:6px 0}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;scrollbar-width:none}
+nav button{white-space:nowrap;border-radius:99px}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+button{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,transform .05s}button:hover{border-color:var(--ac)}button:active{transform:scale(.97)}
+button.on,button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+input,select,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);scroll-margin-top:70px;transition:box-shadow .15s}.card:hover{box-shadow:0 4px 14px rgba(30,34,48,.08)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}.grid>.card{margin-bottom:0}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.jump a{font-size:13px;padding:5px 10px;border:1px solid var(--bd);border-radius:99px;background:var(--sf);color:var(--tx);text-decoration:none}.jump a:hover{border-color:var(--ac)}
+.foot{margin-top:28px;color:var(--mu);font-size:13px;border-top:1px solid var(--bd);padding-top:12px}
+.blk{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}
+.blk:first-of-type{border-top:0}.dn{opacity:.5}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ac2);color:var(--ac);margin-right:6px}
+.mu{color:var(--mu);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.bar{height:8px;border-radius:4px;background:var(--ac);display:inline-block;vertical-align:middle}
+summary{cursor:pointer;color:var(--mu);font-size:14px}
+.big{font-size:20px;padding:18px 0;text-align:center}
+a{color:var(--ac)}h3{font-size:15px;margin:12px 0 4px}.tA{background:var(--ac2);color:var(--ac)}.tB{background:var(--bd);color:var(--tx)}.tC,.tU{background:var(--bd);color:var(--wn)}
+#gear{border-radius:50%;width:40px;height:40px;padding:0;font-size:20px;line-height:1}
+.prog{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin:6px 0 10px}.prog i{display:block;height:100%;background:var(--ac)}
+.sw{width:36px;height:36px;border-radius:50%;padding:0;flex:none;min-width:0}.sw.on{outline:3px solid var(--tx);outline-offset:2px}
+.nts{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.nts button{white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}textarea{resize:vertical}input[type=range]{padding:0;accent-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+#map{width:100%;height:auto;touch-action:none;user-select:none;background:var(--bg);border-radius:12px;border:1px solid var(--bd)}
+nav button,button,a{transition:background-color .2s,border-color .2s,color .2s,transform .12s,box-shadow .2s}
+#v>*{animation:fi .28s ease both}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ok{background:var(--ac2);border-color:var(--ac)}.no{border-color:var(--wn);color:var(--wn)}
+</style></head><body><main><header><div><h1>Pathwise</h1><p class="mu">Free in the browser. Nothing to install, no sign-up.</p></div><button id="gear" onclick="go('settings')" aria-label="Settings">⚙</button></header><nav id="nav"></nav><div id="v"></div><footer class="foot">Pathwise does not write lessons. Each link goes to a source someone else wrote. Tier A is university or peer-review based, B is credentialed educators or non-profits, and C is commentary. Check anything before you rely on it.</footer></main>
+<script>
+const DAY=864e5,INT=[1,2,4,8,16,32,64],L={retrieve:'Recall',learn:'Learn new',reflect:'Reflect'};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/DAY);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+let S=(()=>{try{const r=localStorage.getItem('pw1');if(r)return JSON.parse(r)}catch(e){}
+return{topics:[],cards:[],last:{},minutes:30,w:{interest:50,due:30,neglect:20},n:1,tp:null}})();
+const save=()=>{try{localStorage.setItem('pw1',JSON.stringify(S))}catch(e){}};
+let view='opener',sess=null;S.src=S.src||[];S.off=S.off||[];S.ui=S.ui||{theme:'auto',acc:'#2f8f77',fs:16};S.notes=S.notes||[];S.cur=S.cur||0;if(S.ui.opener===false)view='today';S.hist=S.hist||[];S.likes=S.likes||[];S.hide=S.hide||[];S.sid=S.sid||0;
+
+/* ===== SUBJECT MAP: my own hand-built taxonomy, not an expert-validated curriculum. [id, subject, name, keywords, follow-on ids] ===== */
+const AREAS=[
+['alg','math','Algebra','algebra,polynomial','calc'],
+['calc','math','Calculus','calculus,derivative,integral','linalg,prob'],
+['linalg','math','Linear algebra','linear algebra,matrix,matrices,eigenvalue','ml'],
+['prob','math','Probability','probability,bayes,random variable','stats'],
+['stats','math','Statistics','statistics,regression,hypothesis test','ml'],
+['mech','physics','Classical mechanics','classical mechanics,newton,kinematics,lagrangian','em,thermo'],
+['em','physics','Electromagnetism','electromagnet,maxwell,electric field','qm,rel'],
+['thermo','physics','Thermodynamics','thermodynamic,entropy,heat engine','qm'],
+['qm','physics','Quantum mechanics','quantum,schrodinger,wave function,qubit',''],
+['rel','physics','Relativity','relativity,spacetime,lorentz,black hole',''],
+['prog','cs','Programming fundamentals','programming,python,javascript','ds'],
+['ds','cs','Data structures','data structure,linked list,hash table,binary tree','algo'],
+['algo','cs','Algorithms','algorithm,sorting,dynamic programming','sys,ml'],
+['sys','cs','Systems and networks','operating system,kernel,tcp,compiler',''],
+['ml','cs','Machine learning','machine learning,neural network,deep learning,gradient descent','perc'],
+['kin','robotics','Robot kinematics','kinematics,jacobian,manipulator,rotation matrix','ctrl'],
+['ctrl','robotics','Control systems','control system,pid,state space,feedback control','plan'],
+['plan','robotics','Motion planning','motion planning,path planning,rrt,trajectory',''],
+['perc','robotics','Perception and SLAM','slam,lidar,computer vision,point cloud',''],
+['cell','biology','Cell biology','cell biology,mitochondri,organelle','gen,neuro'],
+['gen','biology','Genetics','genetics,dna,crispr,mutation','evo'],
+['evo','biology','Evolution','evolution,natural selection,phylogen,speciation',''],
+['neuro','biology','Neuroscience','neuroscience,neuron,synapse',''],
+['gchem','chemistry','General chemistry','chemistry,periodic table,stoichiometry,chemical bond','orgc'],
+['orgc','chemistry','Organic chemistry','organic chemistry,functional group,reaction mechanism',''],
+['cog','psychology','Cognitive psychology','cognitive psychology,working memory,cognitive science','neuro'],
+['soc','psychology','Social psychology','social psychology,conformity,persuasion',''],
+['learn','learning','Learning science','learning science,spaced repetition,retrieval practice,metacognition','cog'],
+['micro','economics','Microeconomics','microeconomics,supply and demand,elasticity','macro,game'],
+['macro','economics','Macroeconomics','macroeconomics,inflation,gdp,monetary policy',''],
+['game','economics','Game theory','game theory,nash equilibrium,prisoner',''],
+['anc','history','Ancient history','ancient rome,ancient greece,roman empire,mesopotamia','med'],
+['med','history','Medieval history','medieval,middle ages,feudal,crusades','mod'],
+['mod','history','Modern history','industrial revolution,world war,cold war,french revolution',''],
+['eth','philosophy','Ethics','ethics,utilitarian,moral philosophy,deontolog',''],
+['epi','philosophy','Epistemology','epistemology,skepticism','logic'],
+['logic','philosophy','Logic','syllogism,propositional logic,predicate logic,fallacy','']
+].map(([id,sub,name,k,nx])=>({id,sub,name,nx:nx?nx.split(','):[],re:new RegExp('\\b('+k.split(',').map(s=>s.length<5?s+'\\b':s).join('|')+')','i')}));
+const subjName=k=>(SUBJ.find(s=>s[0]===k)||[0,k])[1];
+const srcList=(sub,q)=>recSources(sub,q).map(x=>`<div class='blk'><div><span class='tag t${x.tier}'>${x.tier}</span><a href='${esc(linkFor(x,q))}' target='_blank' rel='noopener' data-k='src' data-h='${encodeURIComponent(hostOf(x.u))}' data-u='${encodeURIComponent(linkFor(x,q))}' data-t='${encodeURIComponent(x.n)}' onclick='logVisit(this)'>${esc(x.n)}</a><div class='mu'>${esc(x.w)}</div></div><button class='pin' data-n='${encodeURIComponent(x.n)}' aria-pressed='${S.pins.includes(x.n)}' onclick='pinSrc(this)'>${S.pins.includes(x.n)?'Pinned':'Pin'}</button></div>`).join('');
+const safeUrl=u=>{try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:'#'}catch(e){return'#'}};
+const SQ={'MIT OpenCourseWare':'https://ocw.mit.edu/search/?q=','OpenStax':'https://openstax.org/search?query=','Khan Academy':'https://www.khanacademy.org/search?page_search_query=','Wikipedia':'https://en.wikipedia.org/w/index.php?search=','Google Scholar':'https://scholar.google.com/scholar?q='};
+const linkFor=(x,q)=>{if(!q)return x.u;if(SQ[x.n])return SQ[x.n]+encodeURIComponent(q);const h=host(x);if(!h)return x.u;const path=x.u.split('/').length>3;return'https://www.google.com/search?q='+encodeURIComponent((path?x.n.split(' (')[0]+' ':'')+q+' site:'+h)};
+
+/* ===== DISCOVER ENGINE: scores each area from your pages, added sites, subjects and picks, then follows the map to areas that come next ===== */
+function interest(){const m={};AREAS.forEach(a=>m[a.id]={s:0,ev:[]});const now=Date.now();
+  S.hist.map(h=>({t:h.t,u:h.u,w:h.d?1/(1+(now-h.d)/1.5e10):.7})).concat(S.src.map(x=>({t:x.n,u:x.u,w:2}))).concat((S.vis||[]).map(v=>({t:v.t||'',u:dec(v.u),w:1.5}))).forEach(h=>AREAS.forEach(a=>{
+    if(a.re.test(h.t+' '+h.u)){const r=m[a.id];r.s+=h.w;if(r.ev.length<3&&h.t)r.ev.push(h.t)}}));
+  S.topics.forEach(t=>AREAS.forEach(a=>{const hit=a.re.test(t.name);if(hit||a.sub===t.sub){m[a.id].s+=hit?t.w:t.w/4;if(hit)m[a.id].ev.push('your subject “'+t.name+'”')}}));
+  S.likes.forEach(id=>{if(m[id]){m[id].s+=4;m[id].ev.push('you picked it')}});
+  const mx=Math.max(1,...Object.values(m).map(x=>x.s));AREAS.forEach(a=>m[a.id].n=m[a.id].s/mx);return m}
+function recommend(m){const by={},par={};AREAS.forEach(a=>{by[a.id]=a;a.nx.forEach(b=>(par[b]=par[b]||[]).push(a.id))});
+  return AREAS.filter(a=>!S.hide.includes(a.id)).map(a=>{const p=(par[a.id]||[]).filter(x=>m[x].n>.05);
+    return{a,own:m[a.id].n,next:p.reduce((s,x)=>s+m[x].n,0)/Math.max(1,(par[a.id]||[]).length),ev:m[a.id].ev,from:p.map(x=>by[x].name)}})}
+
+/* ===== HISTORY AND BOOKMARK IMPORT (parsed in this browser, never uploaded) ===== */
+function parseHist(text){const out=[];
+  const push=(t,u,d)=>{t=(t||'').trim();u=(u||'').trim();if(t||u)out.push({t:t.slice(0,140),u:u.slice(0,200),d:d||0})};
+  if(/<a\s/i.test(text)){new DOMParser().parseFromString(text,'text/html').querySelectorAll('a[href]').forEach(a=>push(a.textContent,a.getAttribute('href'),+(a.getAttribute('add_date')||0)*1000))}
+  else{try{const walk=o=>{if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object'){if((o.title||o.name)&&(o.url||o.uri))push(o.title||o.name,o.url||o.uri,o.time_usec?o.time_usec/1000:0);Object.values(o).forEach(v=>typeof v==='object'&&walk(v))}};walk(JSON.parse(text))}
+    catch(e){text.split('\n').forEach(l=>{l=l.trim();if(!l)return;const m=l.match(/https?:\/\/\S+/);push(m?l.replace(m[0],'').replace(/[,\s-]+$/,''):l,m?m[0]:'')})}}
+  return out}
+let hmsg='';
+function addHist(items){const seen=new Set(S.hist.map(h=>h.u||h.t));let k=0;
+  items.forEach(h=>{const key=h.u||h.t;if(!seen.has(key)){seen.add(key);S.hist.push(h);k++}});
+  S.hist=S.hist.slice(-2000);hmsg='Added '+k+' new item(s). '+S.hist.length+' stored.';save();draw()}
+const impFile=el=>{const f=el.files[0];if(f)f.text().then(t=>addHist(parseHist(t))).catch(()=>{hmsg='Could not read that file.';draw()})};
+const impPaste=()=>addHist(parseHist($('#hp').value));
+const likeArea=i=>{const id=AREAS[i].id,k=S.likes.indexOf(id);k<0?S.likes.push(id):S.likes.splice(k,1);save();draw()};
+const dismiss=i=>{S.hide.push(AREAS[i].id);save();draw()};
+const addFrom=i=>{const a=AREAS[i],t={id:S.n++,name:a.name,w:3,sub:a.sub,units:[],ui:0,st:0};S.topics.push(t);S.tp=null;S.sid=t.id;view='sub';save();draw()};
+function vDiscover(){const m=interest(),rec=recommend(m),has=a=>S.topics.some(t=>a.re.test(t.name)),
+  deep=rec.filter(r=>!has(r.a)&&r.own>.15).sort((x,y)=>y.own-x.own).slice(0,4),
+  nxt=rec.filter(r=>!has(r.a)&&r.next>.05&&r.own<.6).sort((x,y)=>y.next-x.next).slice(0,4),
+  cold=!S.hist.length&&!S.src.length&&!S.likes.length&&!S.topics.length;
+  const row=(r,why)=>{const i=AREAS.indexOf(r.a);return`<div class='blk'><div><b>${esc(r.a.name)}</b> <span class='tag'>${esc(subjName(r.a.sub))}</span><p class='mu'>${why}</p><details><summary>Where to learn it</summary>${srcList(r.a.sub,r.a.name)}</details></div><div style='display:flex;gap:6px;flex-direction:column'><button class='p' onclick='addFrom(${i})'>Start</button><button onclick='dismiss(${i})'>Not now</button></div></div>`};
+  const recs=`<div class='card'><h2>Go deeper</h2><p class='mu'>Areas your pages, sites and subjects point to most.</p>${deep.length?deep.map(r=>row(r,r.ev.length?'You looked at: '+r.ev.map(esc).join('; '):'Matches your picked areas.')).join(''):`<p class='mu'>Nothing yet. Pick areas or import history below.</p>`}</div><div class='card'><h2>Good next areas</h2><p class='mu'>Areas that follow from what you’re already exploring, using the subject map.</p>${nxt.length?nxt.map(r=>row(r,'Follows from '+r.from.map(esc).join(', ')+'.')).join(''):`<p class='mu'>Nothing yet.</p>`}</div>`;
+  const teach=`<div class='card'><h2>Teach the engine</h2><p class='mu'>Pick areas you like, a bit like choosing a few articles to start from.</p><div class='chips'>${AREAS.map((a,i)=>`<button class='${S.likes.includes(a.id)?'on':''}' onclick='likeArea(${i})'>${esc(a.name)}</button>`).join('')}</div></div>
+<div class='card'><h2>Import history or bookmarks</h2><p class='mu'>Read in this browser and stored only on this device. Bookmarks: export them as an HTML file from your browser. Browsers don’t offer a one-click history export; as far as I know Google Takeout’s Chrome history JSON works, or paste titles and URLs.</p><input type='file' accept='.html,.htm,.json,.csv,.txt' onchange='impFile(this)'><br><br><textarea id='hp' rows='4' placeholder='Or paste titles and URLs, one per line'></textarea><br><br><div class='row'><button class='p' onclick='impPaste()'>Add pasted list</button><button onclick="S.hist=[];hmsg='History cleared.';save();draw()">Clear imported history</button>${S.hide.length?`<button onclick='S.hide=[];save();draw()'>Show ${S.hide.length} dismissed</button>`:''}</div>${hmsg?`<p><b>${esc(hmsg)}</b></p>`:''}</div>`;
+  return`<div class='card'><h2>Discover</h2><p class='mu'>${S.hist.length} imported pages · ${S.src.length} added sites · ${S.likes.length} picked areas · ${S.topics.length} subjects</p><p class='mu'>Matching uses keywords in page titles and addresses, so expect some false matches. Check the pages listed under each suggestion.</p></div>`+(cold?teach+recs:recs+teach)}
+
+/* ===== SUBJECTS ===== */
+const byPri=()=>S.topics.slice().sort((a,b)=>score(b,today(),S.cards,S.last,S.w).s-score(a,today(),S.cards,S.last,S.w).s);
+function nextLine(t){ensurePlan();const k=S.tp.blocks.filter(b=>b.tid===t.id).length,u=(t.units||[])[t.ui||0],d=S.cards.filter(c=>c.t===t.id&&c.due<=today()).length;
+  return(k?k+' block(s) today':'Not in today’s plan')+' · '+(u?'next unit: '+esc(u):'no syllabus yet')+' · '+d+' card(s) due'}
+const openSub=id=>{S.sid=id;view='sub';sess=null;save();draw()};
+const back=()=>go('subjects');
+const openNote=id=>{S.cur=id;gen=null;nmsg='';save();go('notes')};
+const newFor=tid=>{newNote(tid);go('notes')};
+const syllabusForm=t=>`<p class='mu'>Subject</p>${subjSel('s'+t.id,t.sub||'general',`setSub(${t.id},this.value)`)}<p class='mu'>Unit ${Math.min((t.ui||0)+1,Math.max((t.units||[]).length,1))} of ${(t.units||[]).length||'?'}. Open a Tier A course on the Sources tab and paste its unit titles here, one per line.</p><textarea rows='5' onchange='setUnits(${t.id},this.value)'>${esc((t.units||[]).join('\n'))}</textarea>`;
+const STOP=['the','and','for','with','what','how','why','from','into','about','that','this','your','you','are','was','its','of','to','in','on','a','an','is'];
+const terms=s=>[...new Set(String(s).toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.includes(w)).map(w=>w.length>4&&w.endsWith('s')?w.slice(0,-1):w))];
+const dec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return''}};
+const MIXED=['youtube.com','reddit.com','medium.com','quora.com'];
+const RATE_BASE={trusted:.9,okay:.6,doubtful:.2};
+// Credibility without AI: library tier, institution domains, https, mixed platforms, then your own rating for the domain.
+function credOf(u){const h=hostOf(u);let tier='',base=.3;
+  if(MIXED.some(m=>h===m||h.endsWith('.'+m))){tier='Platform';base=.4}
+  else{const lib=LIB.find(x=>hostOf(x.u)===h);
+    if(lib){tier=lib.tier;base={A:1,B:.7,C:.4}[lib.tier]||.5}
+    else if((S.src||[]).some(x=>hostOf(x.u)===h)){tier='U';base=.5}
+    if(/(\.edu|\.gov|\.ac\.[a-z]{2})$/.test(h)){base=Math.min(1,base+.15);tier=tier||'Institution'}
+    if(/^https:/.test(u))base=Math.min(1,base+.05)}
+  const rated=(S.rate||{})[h];
+  if(rated&&RATE_BASE[rated]!==undefined)base=RATE_BASE[rated];
+  return{tier,rated:rated||'',cred:Math.round(base*100)/100}}
+// Ranking: relevance to the subject (title counts double, notes and opened-site titles count half) times credibility, plus visit and recency boosts.
+function rankSites(t){
+  const core=terms(t.name+' '+(t.units||[]).join(' ')),notes=terms(S.notes.filter(n=>n.t===t.id).map(n=>n.body).join(' ')).slice(0,30);
+  const hit=(p,list)=>{const tt=terms(p.t),ut=terms(p.u);let s=0;list.forEach(w=>{if(tt.includes(w))s+=2;else if(ut.includes(w))s+=1});return s};
+  const vis=S.vis||[];
+  const pages=[...(S.hist||[]).map(h=>({t:h.t||'',u:h.u||'',d:h.d||0,k:'imp'})),...vis.filter(v=>v.k==='page').map(v=>({t:v.t||'',u:v.u,d:v.d||0,k:'opened',n:v.n||1}))].filter(p=>p.u);
+  const openedHere=pages.filter(p=>p.k==='opened'&&hit(p,core)>0);
+  const grow=terms(openedHere.map(p=>p.t).join(' ')).filter(w=>!core.includes(w)).slice(0,20);
+  const hostN={};vis.forEach(v=>{const h=v.h||hostOf(v.u);hostN[h]=(hostN[h]||0)+(v.n||1)});
+  const now=Date.now();
+  const items=pages.map(p=>{const rel=hit(p,core)+.5*hit(p,notes)+.5*hit(p,grow);if(rel<=0)return null;
+    const c=credOf(p.u),vb=Math.log1p(hostN[hostOf(p.u)]||0)*.3+(p.n?Math.log1p(p.n)*.6:0),rec=p.d?1/(1+(now-p.d)/3.15e10):.6;
+    const matched=core.filter(w=>terms(p.t+' '+p.u).includes(w)).slice(0,3);
+    return{u:p.u,t:p.t,k:p.k,cred:c,score:rel*(.4+.6*c.cred)+vb+.3*rec,
+      why:(matched.length?'Matches '+matched.join(', ')+'. ':'')+(p.n?'Opened '+p.n+' time(s). ':'')+(p.k==='imp'?'From your history.':'')}}).filter(Boolean).sort((a,b)=>b.score-a.score);
+  return{items,opened:openedHere.length}}
+function siteMatches(t){return rankSites(t).items}
+function sitesCard(t){const R=rankSites(t),sn=S.sn||{},auto=8+Math.min(12,R.opened),n=Math.min(R.items.length,Math.max(sn[t.id]||0,auto)),list=R.items.slice(0,n);
+  return`<div class='card'><h2>Sites you’ve visited</h2><p class='mu'>Ranked by how well each page matches this subject, how credible its site looks, and how often you have opened it. ${R.opened} opened site(s) match this subject, so the list grows as you open more. Rate a domain once and the rating applies to every page from it.</p>${S.msg?`<p class='mu'>${esc(S.msg)}</p>`:''}`+
+  (list.length?list.map(x=>{const h=hostOf(x.u),hq=encodeURIComponent(h),r=x.cred.rated;return`<div class='blk'><div style='flex:1;min-width:0'><a href='${esc(safeUrl(x.u))}' target='_blank' rel='noopener' data-u='${encodeURIComponent(x.u)}' data-t='${encodeURIComponent(x.t||x.u)}' data-k='page' onclick='logVisit(this)'>${esc(x.t||x.u)}</a><div class='mu'>${esc(x.why)}</div><div class='mu'>${esc(x.cred.tier||'Unvetted')} · credibility ${Math.round(x.cred.cred*100)}%${r?' · you rated this domain '+esc(r):''}</div><div class='row' style='margin-top:6px'>${['trusted','okay','doubtful'].map(k=>`<button data-h='${hq}' data-r='${k}' onclick='rateSite(this)'>${k==='trusted'?'Trust':k==='okay'?'Okay':'Doubt'}</button>`).join('')}<button data-h='${hq}' data-t='${encodeURIComponent(x.t||h)}' onclick='addSite(this,${t.id})'>Add to list</button></div></div></div>`}).join(''):`<p class='mu'>No imported or opened pages match yet. Import history or bookmarks on the Discover tab, or open a source from this subject.</p>`)+
+  (R.items.length>n?`<button onclick='moreSites(${t.id},${n})'>Show more (${R.items.length-n} left)</button>`:'')+`</div>`}
+function moreSites(tid,n){S.sn=S.sn||{};S.sn[tid]=n+8;save();draw()}
+function rateSite(el){const h=decodeURIComponent(el.dataset.h),r=el.dataset.r;S.rate=S.rate||{};
+  if(S.rate[h]===r){delete S.rate[h];S.msg='Rating removed for '+h}else{S.rate[h]=r;S.msg='Rated '+h+' as '+r+'. This applies to its whole domain.'}
+  save();draw()}
+function addSite(el,tid){const h=decodeURIComponent(el.dataset.h),name=decodeURIComponent(el.dataset.t||h),t=S.topics.find(x=>x.id===tid);S.src=S.src||[];
+  if(S.src.some(x=>hostOf(x.u)===h)){S.msg=h+' is already in Sources.'}
+  else{S.src.push({n:name,u:'https://'+h,s:[t?(t.sub||'general'):'general'],w:'Added from Sites you’ve visited. Your own choice, not vetted by Pathwise.'});S.msg='Added '+h+' to Sources.'}
+  save();draw()}
+function logVisit(el){const u=decodeURIComponent(el.dataset.u||''),k=el.dataset.k||'page';if(!u)return;
+  const h=el.dataset.h?decodeURIComponent(el.dataset.h):hostOf(u);S.vis=S.vis||[];
+  let v=S.vis.find(x=>x.u===u&&x.k===k);if(!v){v={u,k,n:0,h};S.vis.push(v)}
+  v.n=(v.n||0)+1;v.d=Date.now();v.h=h;if(el.dataset.t)v.t=decodeURIComponent(el.dataset.t);
+  S.vis=S.vis.slice(-500);save()}
+function siteMatchesOld(t){const w=[...new Set((t.name+' '+(t.units||[]).join(' ')).toLowerCase().split(/\W+/).filter(x=>x.length>3))];
+  if(!w.length)return[];return S.hist.map(h=>({h,s:w.filter(x=>(h.t+' '+h.u).toLowerCase().includes(x)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,8).map(x=>x.h)}
+function vSubject(){const t=S.topics.find(x=>x.id===S.sid);if(!t)return vSubjects();
+  ensurePlan();const day=today(),tb=S.tp.blocks.map((b,i)=>({b,i})).filter(x=>x.b.tid===t.id),
+    wk=simulate(7).map((b,d)=>[dl(d),b.filter(x=>x.tid===t.id).length]).filter(x=>x[1]),
+    n=(t.units||[]).length,u=(t.units||[])[t.ui||0],cards=S.cards.filter(c=>c.t===t.id),due=cards.filter(c=>c.due<=day).length,
+    notes=S.notes.filter(x=>x.t===t.id),sites=siteMatches(t),ls=S.last[t.id];
+  return`<button onclick='back()'>← All subjects</button><div id='jump' class='jump'></div>
+<div class='card' style='margin-top:12px'><h2>${esc(t.name)}</h2><p class='mu'>${esc(subjName(t.sub||'general'))} · interest ${t.w}/5</p><h3>Learn next</h3>${tb.length?tb.map(({b,i})=>`<div class='blk ${S.tp.done.includes(i)?'dn':''}'><div><span class='tag'>${L[b.type]}</span>${b.type==='learn'?esc(STEPS[t.st||0].k):'5 min'}</div><button class='p' onclick='start(${i})'>Start</button></div>`).join(''):`<p class='mu'>Not in today’s plan.</p>`}<p class='mu'>This week: ${wk.length?wk.map(x=>x[0]+' ×'+x[1]).join(' · '):'nothing planned'}</p><p class='mu'>${u?'Next unit: '+esc(u):'No syllabus yet (add one at the bottom).'} Unit ${Math.min((t.ui||0)+1,Math.max(n,1))} of ${n||'?'}.</p></div>
+${testCard(t)}${seriesCard(t)}<div class='card'><h2>Resources</h2><p class='mu'>Pin the sources you like and they stay in every set. Shuffle gives a different set for this unit.</p>${srcList(t.sub||'general',(t.units||[])[t.ui||0]||t.name)}<button onclick='shuffleSrc()'>Shuffle sources</button></div>
+<div class='card'><h2>Concept map</h2><p class='mu'>Built from your syllabus units and the terms in notes linked to this subject. Drag nodes, tap one for details.</p><svg id='map' viewBox='0 0 640 420'></svg><p id='mapinfo' class='mu'></p><button onclick='initMap()'>Rearrange</button></div>
+<div class='card'><h2>Recap</h2><p class='mu'>Last studied: ${ls==null?'not yet':(day-ls)+' day(s) ago'}. Units done: ${t.ui||0} of ${n||'?'}. Cards: ${cards.length}, ${due} due, ${cards.filter(c=>c.box>=3).length} well remembered.</p></div>
+<div class='card'><h2>Journal entries</h2>${notes.length?notes.map(x=>`<div class='blk'><b>${esc(x.title||'Untitled')}</b><button onclick='openNote(${x.id})'>Open</button></div>`).join(''):`<p class='mu'>No notes linked to this subject yet.</p>`}<br><button onclick='newFor(${t.id})'>New note for this subject</button></div>
+${sitesCard(t)}
+<div class='card'><h2>Cards</h2><details><summary>${cards.length} card(s)</summary>${cards.map(c=>`<p class='mu'>${esc(c.q)}</p>`).join('')}${cardForm(t.id)}</details></div>
+<div class='card'><h2>Syllabus and subject</h2>${syllabusForm(t)}</div>`}
+
+/* ===== CONCEPT MAP: nodes are the subject, its syllabus units and key terms from linked notes; links come from unit order and shared sentences ===== */
+function buildGraph(t){const nodes=[{id:'t',label:t.name,kind:'topic'}],links=[],idx={};
+  const add=(label,kind)=>{const k=label.toLowerCase();if(idx[k]!=null)return idx[k];nodes.push({id:k,label,kind});return idx[k]=nodes.length-1};
+  const units=(t.units||[]).slice(0,12);let prev=0;
+  units.forEach((u,i)=>{const j=add(u,'unit');links.push([prev,j]);prev=j;nodes[j].done=i<(t.ui||0)});
+  const text=S.notes.filter(n=>n.t===t.id).map(n=>n.body).join('\n'),terms=new Set();
+  extractCards(text).concat(S.cards.filter(c=>c.t===t.id)).forEach(c=>{const m=c.q.match(/^What (?:is|are) (.+)\?$/);if(m)terms.add(m[1]);else if(c.q.includes('_____')&&c.a.length<40)terms.add(c.a)});
+  (text.match(/\*\*[^*]+\*\*/g)||[]).forEach(b=>terms.add(b.slice(2,-2)));
+  const ss=text.split('\n').flatMap(sents);
+  const T=[...terms].filter(x=>x.length<40).slice(0,14).map(x=>({j:add(x,'term'),s:ss.filter(s=>s.toLowerCase().includes(x.toLowerCase()))}));
+  T.forEach(a=>{nodes[a.j].ev=a.s.slice(0,3);let linked=0;
+    units.forEach(u=>{const w=u.toLowerCase().split(/\W+/).filter(x=>x.length>3);if(a.s.some(s=>w.some(x=>s.toLowerCase().includes(x)))){links.push([idx[u.toLowerCase()],a.j]);linked=1}});
+    T.forEach(b=>{if(b.j>a.j&&a.s.some(s=>b.s.includes(s)))links.push([a.j,b.j])});
+    if(!linked)links.push([0,a.j])});
+  return{nodes,links}}
+function initMap(){const el=$('#map'),t=S.topics.find(x=>x.id===S.sid);if(!el||!t)return;
+  const g=buildGraph(t),info=$('#mapinfo'),W=640,H=420,N=g.nodes;
+  if(N.length<2){el.style.display='none';info.textContent='Nothing to draw yet. Add syllabus units at the bottom, and write notes linked to this subject with Term: definition lines or **bold** terms.';return}
+  el.style.display='';info.textContent='';
+  N.forEach((n,i)=>{const a=i*2.4;n.x=W/2+Math.cos(a)*(40+i*12);n.y=H/2+Math.sin(a)*(40+i*9);n.vx=n.vy=0});
+  for(let it=0;it<300;it++){ // push nodes apart, pull linked nodes together, drift to the centre
+    for(const a of N)for(const b of N)if(a!==b){const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy)||1,f=3000/(d*d);a.vx+=dx/d*f;a.vy+=dy/d*f}
+    for(const[i,j]of g.links){const a=N[i],b=N[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-90)*.03;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
+    for(const a of N){a.vx+=(W/2-a.x)*.01;a.vy+=(H/2-a.y)*.01;a.x=Math.min(W-30,Math.max(30,a.x+a.vx));a.y=Math.min(H-20,Math.max(20,a.y+a.vy));a.vx*=.8;a.vy*=.8}}
+  let sel=0,drag=-1;
+  const paint=()=>{el.innerHTML=g.links.map(([i,j])=>`<line x1='${N[i].x}' y1='${N[i].y}' x2='${N[j].x}' y2='${N[j].y}' stroke='var(--bd)' stroke-width='2'/>`).join('')+N.map((n,i)=>`<g data-i='${i}' style='cursor:grab'><circle cx='${n.x}' cy='${n.y}' r='${n.kind==='topic'?16:n.kind==='unit'?11:8}' fill='${n.kind==='topic'||(n.kind==='unit'&&n.done)?'var(--ac)':n.kind==='unit'?'var(--ac2)':'var(--sf)'}' stroke='var(--ac)' stroke-width='${i===sel?4:2}'/><text x='${n.x}' y='${n.y+(n.kind==='topic'?30:24)}' text-anchor='middle' font-size='12' fill='var(--tx)'>${esc(n.label.length>24?n.label.slice(0,23)+'…':n.label)}</text></g>`).join('')};
+  const show=()=>{const n=N[sel],nb=g.links.filter(l=>l.includes(sel)).map(l=>N[l[0]===sel?l[1]:l[0]].label);
+    info.innerHTML='<b>'+esc(n.label)+'</b> ('+({topic:'subject',unit:'syllabus unit'+(n.done?', done':''),term:'term from your notes'})[n.kind]+')'+(nb.length?'<br>Linked to: '+nb.map(esc).join(', '):'')+(n.ev||[]).map(s=>'<br>“'+esc(s)+'”').join('')};
+  const pt=e=>{const r=el.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+  el.onpointerdown=e=>{const q=e.target.closest('[data-i]');if(!q)return;drag=sel=+q.dataset.i;el.setPointerCapture(e.pointerId);show();paint()};
+  el.onpointermove=e=>{if(drag<0)return;const[x,y]=pt(e);N[drag].x=x;N[drag].y=y;paint()};
+  el.onpointerup=()=>{drag=-1};
+  paint();show()}
+function afterDraw(){if(view==='sub'&&!sess){initMap();jumpBar()}}
+function jumpBar(){const j=$('#jump');if(!j)return;j.innerHTML=[...document.querySelectorAll('#v .card h2')].map(h=>{const label=h.textContent.trim(),id='s-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-');h.parentElement.id=id;return`<a href='#${id}'>${esc(label)}</a>`}).join('')}
+function subChips(){const g={};S.topics.forEach(t=>{const k=t.sub||'general';g[k]=(g[k]||0)+1});const cur=S.ui.sf||'all';
+  return`<div class="chips" style="margin-bottom:12px"><button class="${cur==='all'?'on':''}" onclick="setSF('all')">All · ${S.topics.length}</button>`+Object.keys(g).map(k=>`<button class="${cur===k?'on':''}" onclick="setSF('${k}')">${esc(subjName(k))} · ${g[k]}</button>`).join('')+`</div>`}
+function setSF(k){S.ui.sf=k;save();draw()}
+const TABS={today:'Today',agenda:'Agenda',discover:'Discover',subjects:'Subjects',week:'Week',month:'Month',notes:'Notebook',sources:'Sources'};
+const DEF=Object.keys(TABS);
+function fullOrder(){const o=(S.ui.order||[]).filter(k=>TABS[k]);DEF.forEach(k=>{if(!o.includes(k))o.push(k)});return o}
+function tabList(){const h=S.ui.hide||[];return fullOrder().filter(k=>!h.includes(k)).map(k=>[k,TABS[k]])}
+function moveTab(k,d){const o=fullOrder(),i=o.indexOf(k),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.ui.order=o;save();draw()}
+function togTab(k){S.ui.hide=S.ui.hide||[];const i=S.ui.hide.indexOf(k);if(i<0){if(S.ui.hide.length>=DEF.length-1)return;S.ui.hide.push(k)}else S.ui.hide.splice(i,1);save();draw()}
+function tabCard(){const h=S.ui.hide||[];return`<div class="card"><h2>Tabs</h2><p class="mu">Use the arrows to reorder. Untick a tab to hide it. At least one stays visible.</p>`+fullOrder().map(k=>`<div class="blk"><label><input type="checkbox" style="width:auto" ${h.includes(k)?'':'checked'} onchange="togTab('${k}')"> ${TABS[k]}</label><div class="row" style="flex:none"><button onclick="moveTab('${k}',-1)" aria-label="Move up">↑</button><button onclick="moveTab('${k}',1)" aria-label="Move down">↓</button></div></div>`).join('')+`</div><div class="card"><h2>Start screen</h2><p>Show a site on open: <select onchange="setUI('opener',this.value==='on')"><option value="on" ${S.ui.opener!==false?'selected':''}>On</option><option value="off" ${S.ui.opener===false?'selected':''}>Off</option></select></p><p>Change the site: <select onchange="setUI('per',this.value)"><option value="day" ${S.ui.per!=='hour'?'selected':''}>Every day</option><option value="hour" ${S.ui.per==='hour'?'selected':''}>Every hour</option></select></p></div>`}
+const periodKey=()=>S.ui.per==='hour'?Math.floor(Date.now()/36e5):today();
+function pickSite(){const m=interest(),per=periodKey();if(S.ui.pk!==per){S.ui.pk=per;S.ui.skip=0}
+  const sc=x=>AREAS.reduce((s,a)=>s+((x.s.includes(a.sub)||x.s.includes('all'))?m[a.id].n*(x.s.includes('all')?.3:1):0),0);
+  const top=LIB.filter(x=>(x.tier==='A'||x.tier==='B')&&!S.off.includes(x.n)).map(x=>({x,s:sc(x)})).sort((a,b)=>b.s-a.s).slice(0,5);
+  return top.length?top[(per+(S.ui.skip||0))%top.length].x:null}
+function vOpener(){const x=pickSite();
+  if(!x)return`<div class="card"><h2>Welcome</h2><p class="mu">No sites are switched on. Turn some on in Sources.</p><button class="p" onclick="go('today')">Continue to app →</button></div>`;
+  const i=LIB.indexOf(x),saved=S.src.some(s=>s.u===x.u);
+  return`<div class="card"><p class="mu">${S.ui.per==='hour'?'Site of the hour':'Site of the day'}</p><div style="aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:flex-end;padding:16px;color:#fff;margin-bottom:12px"><div><div style="font-size:22px;font-weight:600">${esc(x.n)}</div><div style="opacity:.85;font-size:14px">${esc(x.u.split('//')[1])}</div></div></div><p>${esc(x.w)}</p><p class="mu">Tier ${x.tier} · ${esc(x.s.join(', '))}</p><div class="row"><a href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener" style="flex:1;min-width:0"><button class="p" style="width:100%">Visit</button></a><button onclick="nextSite()">Generate new</button><button onclick="saveSite(${i})">${saved?'Saved':'Save'}</button></div><p class="mu">This is a styled card, not a screenshot: the app cannot load images from other sites. The pick uses your areas, imported history and added sites.</p><br><button onclick="go('today')">Continue to app →</button></div>`}
+function nextSite(){S.ui.skip=(S.ui.skip||0)+1;save();draw()}
+function saveSite(i){const x=LIB[i];if(!S.src.some(s=>s.u===x.u)){S.src.push({n:x.n,u:x.u,s:x.s,w:'Saved from the start screen. '+x.w});save()}draw()}
+let TQ=null;
+function testCard(t){const cards=S.cards.filter(c=>c.t===t.id),distinct=new Set(cards.map(c=>c.a)).size,ok=cards.length>=4&&distinct>=4,hist=((S.tests||{})[t.id])||[];
+  return`<div class='card'><h2>Test</h2><p class='mu'>Multiple choice from this subject's cards. Wrong options are other answers from the same subject. Answers are checked automatically, so the test is only as good as your cards.</p><p class='mu'>${cards.length} card(s), ${distinct} different answer(s). ${ok?'':'You need at least 4 cards with 4 different answers.'}</p><button class='p' ${ok?'':'disabled'} onclick='startTest(${t.id})'>Start test</button>${hist.length?`<details><summary>Past results</summary>${hist.slice(-8).reverse().map(h=>`<p class='mu'>${h.d} · ${h.s} of ${h.n}</p>`).join('')}</details>`:''}</div>`}
+function startTest(tid){const cards=S.cards.filter(c=>c.t===tid);if(cards.length<4)return;
+  const pool=cards.slice().sort(()=>Math.random()-.5).slice(0,Math.min(10,cards.length));
+  TQ={tid,i:0,ok:0,pick:null,qs:pool.map(c=>{const others=[...new Set(cards.filter(o=>o.a!==c.a).map(o=>o.a))].sort(()=>Math.random()-.5).slice(0,3);return{q:c.q,a:c.a,opts:[c.a,...others].sort(()=>Math.random()-.5)}})};
+  S.sid=tid;view='test';sess=null;draw()}
+function vTest(){if(!TQ)return vSubjects();const t=S.topics.find(x=>x.id===TQ.tid);if(!t)return vSubjects();
+  if(TQ.i>=TQ.qs.length){const pct=Math.round(TQ.ok/TQ.qs.length*100);
+    return`<div class='card big'><h2>${pct}%</h2><p class='mu'>${TQ.ok} of ${TQ.qs.length} correct on ${esc(t.name)}.</p><p>${pct>=80?'Strong recall. Next, go back to the cards you missed and keep them in the rotation.':pct>=50?'A solid start. The cards you missed are the best place to focus.':'That is useful data. Review the cards you missed before you retake the test.'}</p><div class='row'><button onclick='startTest(${t.id})'>Retake</button><button class='p' onclick='testBack()'>Back to subject</button></div></div>`}
+  const q=TQ.qs[TQ.i],done=TQ.pick!=null;
+  return`<button onclick='testBack()'>← Back to subject</button><div class='card' style='margin-top:12px'><p class='mu'>${esc(t.name)} · question ${TQ.i+1} of ${TQ.qs.length} · ${TQ.ok} correct so far</p><div class='prog'><i style='width:${Math.round(TQ.i/TQ.qs.length*100)}%'></i></div><h2>${esc(q.q)}</h2>`+
+  q.opts.map((o,i)=>{const cls=!done?'':o===q.a?'ok':i===TQ.pick?'no':'';return`<button class='${cls}' style='display:block;width:100%;text-align:left;margin:6px 0' ${done?'disabled':''} onclick='answerTest(${i})'>${esc(o)}</button>`}).join('')+
+  (done?`<p class='mu'>${q.opts[TQ.pick]===q.a?'Correct.':'Not quite. The right answer is highlighted.'}</p><button class='p' onclick='nextQ()'>${TQ.i+1<TQ.qs.length?'Next':'See result'}</button>`:'')+`</div>`}
+function answerTest(i){if(!TQ||TQ.pick!=null)return;const q=TQ.qs[TQ.i];TQ.pick=i;if(q.opts[i]===q.a)TQ.ok++;draw()}
+function nextQ(){TQ.i++;TQ.pick=null;if(TQ.i===TQ.qs.length){S.tests=S.tests||{};(S.tests[TQ.tid]=S.tests[TQ.tid]||[]).push({d:new Date().toLocaleDateString(),s:TQ.ok,n:TQ.qs.length});save()}draw()}
+function testBack(){const id=TQ?TQ.tid:S.sid;TQ=null;S.sid=id;view='sub';draw()}
+function seriesCard(t){const s=(S.ser||{})[t.id];
+  let h=`<div class='card'><h2>Lesson series</h2><p class='mu'>Lessons come from your syllabus units and the sources in the library. The app sets the order and the links. The teaching comes from the sources you open and your own notes.</p><div class='row'><select id='sst'><option value='loose' ${!s||s.style==='loose'?'selected':''}>Loose</option><option value='tight' ${s&&s.style==='tight'?'selected':''}>Tight</option></select><select id='ssm'>${[5,10,20,30].map(m=>`<option ${(s?s.min:10)==m?'selected':''}>${m}</option>`).join('')}</select><button class='p' onclick='genSeries(${t.id})'>${s?'Regenerate':'Generate'} series</button><button onclick='wander(${t.id})'>Wander</button></div>`;
+  if(s){const done=s.lessons.filter(l=>l.done).length;
+    h+=`<p class='mu'>${done} of ${s.lessons.length} lessons done · ${s.style} style, about ${s.min} min for source steps</p>`;
+    s.lessons.forEach((l,li)=>{h+=`<details ${li===s.cur?'open':''}><summary>${li+1}. ${esc(l.t)}${l.done?' ✓':''}</summary>`+l.steps.map((x,si)=>`<label class='blk'><input type='checkbox' style='width:auto;margin-top:6px' ${x.ok?'checked':''} onchange='serStep(${t.id},${li},${si},this.checked)'><div style='flex:1'><span class='tag'>${x.k}</span>${esc(x.d)}${x.u?`<br><a href='${esc(safeUrl(x.u))}' target='_blank' rel='noopener'>Open source</a>`:''}</div></label>`).join('')+`</details>`})}
+  return h+`</div>`}
+function genSeries(tid){const t=S.topics.find(x=>x.id===tid);if(!t)return;
+  const st=$('#sst').value,min=+$('#ssm').value,loose=st==='loose',sub=t.sub||'general';
+  const us=(t.units||[]).slice(0,12);const units=us.length?us:['the big question','the core idea','a worked example','how it connects to what you know'];
+  const pool=recSources(sub,t.name),a=pool.find(x=>x.tier==='A')||pool[0]||LIB[0];
+  const any=LIB.filter(x=>(x.tier==='A'||x.tier==='B')&&!S.off.includes(x.n)&&(x.s.includes(sub)||x.s.includes('all')));
+  const rnd=()=>any.length?any[Math.floor(Math.random()*any.length)]:a;
+  const mk=u=>{const k=[{k:'Hook',d:'Write one question about '+u+' that you cannot answer yet.'}];
+    if(loose)k.push({k:'Wander',d:'Spend '+min+' minutes on this source. Note one surprise, even if it is off topic.',u:linkFor(rnd(),t.name)});
+    k.push({k:'Core source',d:'Study '+u+' from this source for '+min+' minutes. Take notes, not transcripts.',u:linkFor(a,u)});
+    k.push(loose?{k:'Play',d:'Change one assumption or example, predict what happens, then check.'}:{k:'Apply',d:'Try one problem or example before you read the answer.',u:linkFor(a,u)});
+    k.push({k:'Diagram',d:'Sketch '+u+' in five boxes or fewer, then name its key terms in a note linked to this subject. They will show up on the concept map below.'});
+    k.push({k:'Recall',d:'Close everything and write what you remember. Then check it against your source.'});
+    return{t:u,done:0,steps:k.map(x=>({...x,ok:0}))}};
+  S.ser=S.ser||{};S.ser[tid]={style:st,min,cur:0,lessons:units.map(mk)};save();draw()}
+function serStep(tid,li,si,v){const s=S.ser[tid],l=s.lessons[li];l.steps[si].ok=v?1:0;l.done=l.steps.every(x=>x.ok);const nx=s.lessons.findIndex(x=>!x.done);s.cur=nx<0?li:nx;save();draw()}
+function wander(tid){const t=tid?S.topics.find(x=>x.id===tid):null,sub=t?(t.sub||'general'):null;
+  const any=LIB.filter(x=>(x.tier==='A'||x.tier==='B')&&!S.off.includes(x.n)&&(!sub||x.s.includes(sub)||x.s.includes('all')));
+  if(!any.length)return;const x=any[Math.floor(Math.random()*any.length)],a=document.createElement('a');
+  a.href=linkFor(x,t?t.name:'');a.target='_blank';a.rel='noopener';a.click()}
+const PRESETS=['Take a walk with no screens, 10 min','Wander: open one source at random and note a surprise','Write one note with no goal'];
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function addAg(text,time){const d=today();S.ag=S.ag||{};(S.ag[d]=S.ag[d]||[]).push({id:S.n++,text,time:time||''});save();draw()}
+function addAgForm(){const v=$('#ai').value.trim();if(!v)return;addAg(v,$('#at').value)}
+function addPreset(i){addAg(PRESETS[i],'')}
+function delAg(id){const d=today();S.ag[d]=(S.ag[d]||[]).filter(x=>x.id!==id);save();draw()}
+function vAgenda(){ensurePlan();const d=today(),p=S.tp,own=(S.ag||{})[d]||[],st=(S.ui.start||'09:00').split(':').map(Number),start=st[0]*60+st[1],gap=S.ui.gap==null?10:S.ui.gap;
+  const rows=p.blocks.map((b,i)=>({m:start+i*(5+gap),plan:1,i,b})).concat(own.map(x=>({m:x.time?(+x.time.slice(0,2))*60+(+x.time.slice(3,5)):null,x})));
+  rows.sort((a,b)=>(a.m==null)-(b.m==null)||(a.m||0)-(b.m||0));
+  const list=rows.map(r=>r.plan?`<div class='blk ${p.done.includes(r.i)?'dn':''}'><div><span class='mu'>${hm(r.m)}</span> <span class='tag'>${L[r.b.type]}</span><b>${esc(tn(r.b.tid))}</b></div><button class='${p.done.includes(r.i)?'':'p'}' onclick='start(${r.i})'>${p.done.includes(r.i)?'Redo':'Start'}</button></div>`:`<div class='blk'><div><span class='mu'>${r.m==null?'Anytime':hm(r.m)}</span> ${esc(r.x.text)}</div><button onclick='delAg(${r.x.id})'>Remove</button></div>`).join('');
+  return`<div class='card'><h2>Daily agenda</h2><p class='mu'>Study blocks are spaced from your start time. Add your own items below.</p><div class='row'><label class='mu'>Day starts <input type='time' value='${S.ui.start||'09:00'}' style='width:auto' onchange='S.ui.start=this.value;save();draw()'></label><label class='mu'>Gap between blocks <select style='width:auto' onchange='S.ui.gap=+this.value;save();draw()'>${[0,5,10,20].map(g=>`<option value='${g}' ${gap==g?'selected':''}>${g} min</option>`).join('')}</select></label></div></div><div class='card'>${list||`<p class='mu'>Nothing on today's agenda yet.</p>`}</div><div class='card'><h2>Add to today</h2><div class='row'><input id='ai' placeholder='Something to do'><input id='at' type='time' style='width:auto'><button class='p' onclick='addAgForm()'>Add</button></div><br><div class='chips'><button onclick='addPreset(0)'>Walk</button><button onclick='addPreset(1)'>Wander</button><button onclick='addPreset(2)'>Free note</button><button onclick='wander(null)'>Open something at random</button></div></div>`}
+
+/* ===== APPEARANCE + SETTINGS (engine controls live here now) ===== */
+const ACC=['#2f8f77','#3b7ddd','#8a5cd6','#d9792b'];
+function applyUI(){const r=document.documentElement,u=S.ui;u.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',u.theme);r.style.setProperty('--ac',u.acc);r.style.setProperty('--fs',u.fs+'px')}
+const setUI=(k,v,nd)=>{S.ui[k]=v;save();applyUI();if(!nd)draw()};
+function vSettings(){const u=S.ui;return tabCard()+`<div class="card"><h2>Appearance</h2><p>Theme <select onchange="setUI('theme',this.value)">${[['auto','Match my device'],['light','Light'],['dark','Dark']].map(([k,n])=>`<option value="${k}" ${u.theme===k?'selected':''}>${n}</option>`).join('')}</select></p><p>Accent colour</p><div class="row" style="gap:10px">${ACC.map(c=>`<button class="sw ${u.acc===c?'on':''}" style="background:${c}" aria-label="Accent ${c}" onclick="setUI('acc','${c}')"></button>`).join('')}</div><p>Text size: <b id="fsv">${u.fs}px</b><input type="range" min="14" max="20" value="${u.fs}" oninput="setUI('fs',+this.value,1);$('#fsv').textContent=this.value+'px'"></p></div>`+vEngine()}
+
+/* ===== CARD EXTRACTOR: fixed rules, no AI. Finds Q:/A: pairs, **bold** cloze blanks, "Term: definition" lines and "X is Y" sentences ===== */
+const sents=l=>(l.match(/[^.!?]+[.!?]*\s*/g)||[l]).map(s=>s.trim()).filter(Boolean);
+function extractCards(text){const out=[],seen=new Set();
+  const add=(q,a)=>{q=q.replace(/\*\*/g,'').trim();a=a.replace(/\*\*/g,'').trim();const k=q.toLowerCase();if(q.length<4||a.length<2||seen.has(k))return;seen.add(k);out.push({q,a})};
+  const L=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  for(let i=0;i<L.length;i++){const l=L[i];let m;
+    if(m=l.match(/^Q:\s*(.+?)\s+A:\s*(.+)$/i)){add(m[1],m[2]);continue}
+    if((m=l.match(/^Q:\s*(.+)$/i))&&/^A:/i.test(L[i+1]||'')){add(m[1],L[++i].replace(/^A:\s*/i,''));continue}
+    if(/\*\*[^*]+\*\*/.test(l)){sents(l).forEach(s=>(s.match(/\*\*[^*]+\*\*/g)||[]).forEach(b=>add(s.replace(b,'_____'),b.slice(2,-2))));continue}
+    if((m=l.match(/^([^:]{2,60}):\s+(.{8,})$/))&&m[1].split(' ').length<=5&&!/^(step|note|tip|example|todo|q|a)\b/i.test(m[1])){add('What is '+m[1]+'?',m[2]);continue}
+    sents(l).forEach(s=>{const x=s.match(/^([A-Z][^,.;:]{1,50}?)\s+(is|are|means|refers to)\s+(.{12,}?)\.?$/);
+      if(x&&x[1].split(' ').length<=6)add(x[2]==='is'||x[2]==='are'?`What ${x[2]} ${x[1]}?`:`What does ${x[1]} ${x[2]==='means'?'mean':'refer to'}?`,x[3])});}
+  return out}
+
+/* ===== NOTEBOOK ===== */
+let gen=null,armed=0,nmsg='';
+const curNote=()=>{if(!S.notes.length){S.notes.push({id:S.n++,title:'Untitled',body:''});S.cur=S.notes[0].id}
+  const n=S.notes.find(x=>x.id===S.cur)||S.notes[0];S.cur=n.id;return n};
+function vNotes(){const n=curNote();armed=0;
+  return`<div class="nts">${S.notes.map(x=>`<button id="nt${x.id}" class="${x.id===n.id?'on':''}" onclick="selNote(${x.id})">${esc(x.title||'Untitled')}</button>`).join('')}<button onclick="newNote()">+ New</button></div>
+<div class="card"><input value="${esc(n.title)}" placeholder="Note title" oninput="edNote('title',this.value)"><br><br><textarea rows="14" placeholder="Write your notes here. They save as you type." oninput="edNote('body',this.value)">${esc(n.body)}</textarea>
+<p>Subject <select onchange="edNote('t',+this.value)"><option value="0">None</option>${S.topics.map(t=>`<option value="${t.id}" ${t.id===n.t?'selected':''}>${esc(t.name)}</option>`).join('')}</select></p><p class="mu">Linking a note to a subject shows it on that subject’s page and in its concept map. For flashcards, write lines like <i>Term: definition</i>, <i>Q: question A: answer</i>, or put **double asterisks** around a key word.</p>${nmsg?`<p><b>${nmsg}</b></p>`:''}<div class="row"><button onclick="genCards()">Make flashcards</button><button id="dn" onclick="delNote()">Delete note</button></div></div>`+(gen?vGen():'')}
+function edNote(k,v){const n=curNote();n[k]=v;save();if(k==='title'){const b=$('#nt'+n.id);if(b)b.textContent=v||'Untitled'}}
+const selNote=id=>{S.cur=id;gen=null;nmsg='';save();draw()};
+const newNote=tid=>{const n={id:S.n++,title:'Untitled',body:'',t:tid||0};S.notes.push(n);S.cur=n.id;gen=null;nmsg='';save();draw()};
+function delNote(){if(!armed){armed=1;$('#dn').textContent='Click again to delete';return}
+  S.notes=S.notes.filter(x=>x.id!==S.cur);S.cur=0;gen=null;nmsg='';save();draw()}
+function genCards(){nmsg='';gen={tid:curNote().t||(S.topics[0]?S.topics[0].id:null),items:extractCards(curNote().body).map(c=>({...c,on:1}))};draw()}
+function vGen(){if(!S.topics.length)return`<div class="card"><p>Add a topic in the Topics tab first, so the cards have somewhere to live.</p><button onclick="gen=null;draw()">Close</button></div>`;
+  const ex=new Set(S.cards.filter(c=>c.t===gen.tid).map(c=>c.q.toLowerCase()));
+  return`<div class="card"><h2>${gen.items.length} suggested card(s)</h2><p class="mu">Made by fixed rules from your own wording, with no AI involved, so check each one. Cards you write yourself tend to help more (Slamecka &amp; Graf, 1978), so skip anything weak.</p><p>Add to topic <select onchange="gen.tid=+this.value;draw()">${S.topics.map(t=>`<option value="${t.id}" ${t.id===gen.tid?'selected':''}>${esc(t.name)}</option>`).join('')}</select></p>`+
+  (gen.items.length?gen.items.map((c,i)=>`<label class="blk"><input type="checkbox" style="width:auto;margin-top:6px" ${c.on?'checked':''} onchange="gen.items[${i}].on=this.checked"><div style="flex:1"><b>${esc(c.q)}</b><div class="mu">${esc(c.a)}</div>${ex.has(c.q.toLowerCase())?'<div class="mu">Already in this topic, will be skipped</div>':''}</div></label>`).join('')+`<br><button class="p" onclick="addGen()">Add selected</button> `:`<p>No patterns found. Try the line styles above.</p>`)+`<button onclick="gen=null;draw()">Close</button></div>`}
+function addGen(){const ex=new Set(S.cards.filter(c=>c.t===gen.tid).map(c=>c.q.toLowerCase()));let k=0;
+  gen.items.filter(c=>c.on&&!ex.has(c.q.toLowerCase())).forEach(c=>{S.cards.push({id:S.n++,t:gen.tid,q:c.q,a:c.a,box:0,due:today()});k++});
+  if(S.tp&&!S.tp.done.length)S.tp=null; // let today's plan pick up the new cards if you haven't started
+  nmsg=`Added ${k} card(s) to ${esc(tn(gen.tid))}.`;gen=null;save();draw()}
+
+/* ===== SOURCE LIBRARY: tier A = university or peer-review based, B = credentialed educators or non-profits, C = commentary (cross-check always), U = added by you ===== */
+const LIB=[
+['MIT OpenCourseWare','https://ocw.mit.edu','A','all','Free MIT course materials: lecture videos, notes and problem sets.'],
+['OpenStax','https://openstax.org','A','math,physics,chemistry,biology,psychology,economics,history','Free textbooks from Rice University that OpenStax states are peer reviewed.'],
+['Open Yale Courses','https://oyc.yale.edu','A','history,psychology,philosophy,economics,physics,chemistry','Recorded Yale lectures. The archive may no longer be updated.'],
+['CS50 (Harvard)','https://cs50.harvard.edu','A','cs','Harvard’s introductory computer science course, free online.'],
+['Stanford Encyclopedia of Philosophy','https://plato.stanford.edu','A','philosophy','Entries written by academics and reviewed by editors.'],
+['Internet Encyclopedia of Philosophy','https://iep.utm.edu','A','philosophy','Peer-reviewed entries written by academics.'],
+['The Feynman Lectures on Physics (Caltech)','https://www.feynmanlectures.caltech.edu','A','physics','Caltech’s free online edition of the classic lecture series.'],
+['PhET Simulations (CU Boulder)','https://phet.colorado.edu','A','physics,chemistry,biology,math','University of Colorado Boulder interactive simulations, designed with education research.'],
+['HHMI BioInteractive','https://www.biointeractive.org','A','biology','Free resources from the Howard Hughes Medical Institute, a research non-profit.'],
+['Paul’s Online Math Notes (Lamar University)','https://tutorial.math.lamar.edu','A','math','Notes and worked problems from a university mathematics instructor.'],
+['Modern Robotics (Northwestern)','https://modernrobotics.northwestern.edu','A','robotics','Textbook and course by university robotics researchers. Check the current course page.'],
+['Marginal Revolution University','https://mru.org','A','economics','Created by economists at George Mason University.'],
+['Learning How to Learn (UC San Diego)','https://www.coursera.org/learn/learning-how-to-learn','A','learning','Course by Barbara Oakley and Terrence Sejnowski. Free-to-audit terms may change.'],
+['Khan Academy','https://www.khanacademy.org','B','math,physics,chemistry,biology,economics,history,cs','Non-profit with broad coverage. As far as I know its lessons are not university reviewed.'],
+['Veritasium (YouTube)','https://www.youtube.com/@veritasium','B','physics,general','Hosted by Derek Muller, who as far as I know has a PhD in physics education. Verify.'],
+['3Blue1Brown (YouTube)','https://www.3blue1brown.com','B','math,cs','Created by Grant Sanderson, who as far as I know has a mathematics degree. Verify.'],
+['PBS Space Time (YouTube)','https://www.youtube.com/@pbsspacetime','B','physics','Hosted by an astrophysicist, as far as I know. Verify.'],
+['Wikipedia','https://en.wikipedia.org','B','all','Crowd-edited encyclopedia. Not university-reviewed, so it sits in tier B. Use it to reach its cited references, and check those.'],
+['Open Textbook Library (University of Minnesota)','https://open.umn.edu/opentextbooks','A','all','Free textbooks from a university project. Check each book’s review notes before relying on it.'],
+['OpenLearn (The Open University, UK)','https://www.open.edu/openlearn','A','all','Free courses from the UK’s Open University. Check each course page for its current terms.'],
+['Second Thought (YouTube)','https://www.youtube.com/@SecondThought','C','history,economics,general','Commentary channel. I could not confirm the creator’s credentials, so it is never shown without a Tier A source.']
+].map(([n,u,tier,s,w])=>({n,u,tier,s:s.split(','),w}));
+const SUBJ=[['general','General / other'],['math','Mathematics'],['physics','Physics'],['chemistry','Chemistry'],['biology','Biology'],['cs','Computer science'],['robotics','Robotics'],['psychology','Psychology'],['economics','Economics'],['history','History'],['philosophy','Philosophy'],['learning','Learning science']];
+const subjSel=(id,cur,on,all)=>`<select id="${id}" ${on?`onchange="${on}"`:''}>${(all?[['all','All subjects']]:[]).concat(SUBJ).map(([k,n])=>`<option value="${k}" ${k==cur?'selected':''}>${n}</option>`).join('')}</select>`;
+const ACAD=['math','physics','chemistry','biology','cs','robotics','psychology','economics','learning','philosophy','history'];
+const SCHOLAR={n:'Google Scholar',u:'https://scholar.google.com',tier:'S',s:ACAD,w:'Academic search. Results mix peer-reviewed papers and preprints, so check the journal or publisher of each one.'};
+const TW={A:3,B:2,S:1.5,U:1.5,C:0.6};
+S.pins=S.pins||[];
+const hsh=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=sd=>{let x=(sd||1)>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}};
+const host=x=>{try{return new URL(x.u).hostname}catch(e){return''}};
+// Candidates: vetted library, your sites, and Scholar for academic subjects. The ranking is seeded by subject, unit and the shuffle counter. Pins always appear. Each set uses one host at most and always includes a Tier A source.
+function recSources(sub,topic){const R=rng(hsh(sub+'|'+(topic||'')+'|'+(S.ui.roll||0)));
+  const pool=[...LIB.filter(x=>!S.off.includes(x.n)),...S.src.map(x=>({...x,tier:'U'})),...(ACAD.includes(sub)?[SCHOLAR]:[])].filter(x=>x.s.includes(sub)||x.s.includes('all'));
+  const pins=pool.filter(x=>S.pins.includes(x.n)),want=Math.max(3,pins.length);
+  const ranked=pool.filter(x=>!pins.includes(x)).map(x=>({x,s:(TW[x.tier]||1)*(0.5+R())})).sort((a,b)=>b.s-a.s);
+  const out=[...pins],seen=new Set(out.map(host));
+  for(const c of ranked){if(out.length>=want)break;const h=host(c.x);if(seen.has(h))continue;seen.add(h);out.push(c.x)}
+  if(!out.some(x=>x.tier==='A')){const a=ranked.find(c=>c.x.tier==='A');if(a){if(out.length<want)out.push(a.x);else if(out.length>pins.length)out.splice(out.length-1,1,a.x)}}
+  return out}
+function pinSrc(el){const n=decodeURIComponent(el.dataset.n);S.pins=S.pins||[];const i=S.pins.indexOf(n);i<0?S.pins.push(n):S.pins.splice(i,1);save();draw()}
+function shuffleSrc(){S.ui.roll=(S.ui.roll||0)+1;save();draw()}
+function recSourcesOld(sub){const R={A:0,U:1,B:2,C:3};
+  const pool=[...LIB.filter(x=>!S.off.includes(x.n)),...S.src.map(x=>({...x,tier:'U'}))].filter(x=>x.s.includes(sub)||x.s.includes('all')).sort((a,b)=>R[a.tier]-R[b.tier]);
+  const a=pool.find(x=>x.tier==='A')||LIB[0];return[a,...pool.filter(x=>x!==a).slice(0,2)]}
+
+/* ===== LESSON TEMPLATE: one unit = 7 learn blocks (5 min each) ===== */
+const STEPS=[
+{k:'Predict',d:'Before opening any source, write what you already think about this unit and where you feel unsure.',c:'Richland, Kornell & Kao (2009), J. Exp. Psychol.: Applied 15(3), 243–257',ta:1},
+{k:'Intake, part 1',d:'Watch or read the first half of the sources below. Note questions instead of transcribing.',src:1},
+{k:'Intake, part 2',d:'Finish the sources. If they disagree, trust the Tier A source and note the disagreement.',src:1},
+{k:'Free recall',d:'Close everything and write all you remember, then check it against the source.',c:'Karpicke & Blunt (2011), Science 331(6018), 772–775',ta:1},
+{k:'Make cards',d:'Turn your gaps into 2 to 4 question and answer cards in your own words.',c:'Slamecka & Graf (1978), J. Exp. Psychol.: Human Learning & Memory 4(6), 592–604'},
+{k:'Apply',d:'Do one problem or exercise from a Tier A source without looking at the solution first.',src:1},
+{k:'Explain',d:'Explain the unit in your own words and say why each step is true.',c:'Chi et al. (1994), Cognitive Science 18(3), 439–477',ta:1}];
+function vLesson(b){const t=S.topics.find(x=>x.id===b.tid),st=t.st||0,ui=t.ui||0,s=STEPS[st],u=(t.units||[])[ui];
+  return`<div class="card"><p class="mu">${esc(t.name)} · ${u?esc(u):'Unit '+(ui+1)+' (add a syllabus in Topics)'}</p><p class="mu">${STEPS.map((x,i)=>i<st?'✓':i==st?'●':'○').join(' ')} step ${st+1} of ${STEPS.length}</p><h2>${s.k}</h2><p>${s.d}</p><p class="mu">${s.c?'Research: '+s.c:'This step is a design choice, not a cited finding.'}</p>`+
+  (s.src?`<h3>Sources for this unit</h3>`+srcList(t.sub||'general',u):'')+
+  (s.ta?`<textarea rows="5" placeholder="Scratch space, not saved. Keep lasting notes in the Notebook tab."></textarea><br><br>`:'')+
+  `<details ${s.k==='Make cards'?'open':''}><summary>Add a card</summary>${cardForm(t.id)}<p class="mu" id="ok"></p></details><br><button class="p" onclick="finish()">Finish block</button></div>`}
+const setSub=(id,v)=>{S.topics.find(t=>t.id===id).sub=v;save();draw()};
+const setUnits=(id,v)=>{S.topics.find(t=>t.id===id).units=v.split('\n').map(s=>s.trim()).filter(Boolean);save();draw()};
+function vSources(){const all=[...LIB.map((x,k)=>({...x,k})),...S.src.map((x,i)=>({...x,tier:'U',own:1,i}))];
+  return`<div class="card"><h2>Add a trusted source</h2><p class="mu">Added sources join the library and are used in lessons for their subject. Pathwise marks them unvetted and always pairs them with a Tier A source.</p><div class="row"><input id="sn" placeholder="Name"><input id="su" placeholder="https://…">${subjSel('ss','all',0,1)}<button class="p" onclick="addSrc()">Add</button></div><p class="mu" id="se"></p></div><div class="card"><h2>Library</h2><p class="mu">A: university or peer-review based. B: credentialed educators or non-profits. C: commentary, always cross-check. U: added by you. I haven’t opened these links in this session, so verify each link and each credential before relying on it.</p>`+
+  all.map(x=>`<div class="blk"><div><span class="tag t${x.tier}">${x.tier}</span><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.n)}</a><div class="mu">${esc(x.w)}</div><div class="mu">Subjects: ${esc(x.s.join(', '))}</div></div>${x.own?`<button onclick="delSrc(${x.i})">Remove</button>`:`<label class="mu"><input type="checkbox" style="width:auto" ${S.off.includes(x.n)?'':'checked'} onchange="togSrc(${x.k})"> Use</label>`}</div>`).join('')+`</div>`}
+function addSrc(){const n=$('#sn').value.trim(),e=$('#se');let h=null;try{h=new URL($('#su').value.trim());if(h.protocol!=='https:')h=null}catch(x){}
+  if(!n||!h){e.textContent='Enter a name and a full https:// address.';return}
+  S.src.push({n,u:h.href,s:[$('#ss').value],w:'Added by you. Not vetted by Pathwise, so it is paired with a Tier A source.'});save();draw()}
+const delSrc=i=>{S.src.splice(i,1);save();draw()};
+const togSrc=k=>{const n=LIB[k].n,i=S.off.indexOf(n);i<0?S.off.push(n):S.off.splice(i,1);save()};
+const tn=id=>(S.topics.find(t=>t.id===id)||{name:'?'}).name;
+
+/* ===== RECOMMENDATION ENGINE (pure functions, no hidden state) ===== */
+// Score one topic: a weighted blend of three signals, each scaled 0..1.
+function score(t,day,cards,last,w){
+  const dueN=cards.filter(c=>c.t===t.id&&c.due<=day).length;
+  const due=Math.min(dueN,10)/10;                       // reviews waiting (capped)
+  const stale=last[t.id]==null?1:Math.min((day-last[t.id])/7,1); // neglect, saturates at a week
+  const i=t.w/5, tot=(w.interest+w.due+w.neglect)||1;
+  const p={interest:i*w.interest/tot,due:due*w.due/tot,neglect:stale*w.neglect/tot};
+  return{s:p.interest+p.due+p.neglect,p,dueN};
+}
+// Build one day: greedy pick per 5-minute block, with diminishing returns and a
+// penalty for repeating the previous topic (this is what mixes topics).
+function planDay(topics,cards,last,w,minutes,day){
+  const n=Math.max(1,Math.floor(minutes/5)),used={},cl={};let prev=null,picks=[];
+  for(let k=0;k<n;k++){let best=null;
+    for(const t of topics){const sc=score(t,day,cards,last,w);
+      let s=sc.s*Math.pow(.6,used[t.id]||0);if(t.id===prev&&topics.length>1)s*=.5;
+      if(!best||s>best.s)best={t,s,sc}}
+    used[best.t.id]=(used[best.t.id]||0)+1;prev=best.t.id;
+    const left=best.sc.dueN-6*(cl[best.t.id]||0);
+    const type=left>0?'retrieve':'learn';if(type==='retrieve')cl[best.t.id]=(cl[best.t.id]||0)+1;
+    picks.push({tid:best.t.id,type,p:best.sc.p,dueN:best.sc.dueN});}
+  picks.sort((a,b)=>(a.type==='retrieve'?0:1)-(b.type==='retrieve'?0:1)); // retrieval before new material
+  if(n>=4)picks[n-1]={tid:picks[0].tid,type:'reflect',p:picks[0].p,dueN:0};
+  return picks;
+}
+// Look ahead: run the planner for N days on a copy, assuming recall blocks get done.
+function simulate(N){const cards=S.cards.map(c=>({...c})),last={...S.last},out=[],d0=today();
+  for(let d=0;d<N;d++){const day=d0+d,b=planDay(S.topics,cards,last,S.w,S.minutes,day);
+    b.forEach(x=>{last[x.tid]=day;if(x.type==='retrieve')cards.filter(c=>c.t===x.tid&&c.due<=day).slice(0,6).forEach(c=>c.due=day+2)});
+    out.push(b)}return out}
+
+/* ===== UI ===== */
+function ensurePlan(force){const d=today();
+  if(force||!S.tp||S.tp.day!==d){S.tp={day:d,done:[],blocks:S.topics.length?planDay(S.topics,S.cards,S.last,S.w,S.minutes,d):[]};save()}}
+function why(b){const t=b.p.interest+b.p.due+b.p.neglect||1,r=(k,n)=>`<div class="mu">${n} <span class="bar" style="width:${Math.round(b.p[k]/t*100)}px"></span> ${Math.round(b.p[k]/t*100)}%</div>`;
+  const msg={retrieve:`${b.dueN} card(s) are due, so recall comes first.`,learn:'No reviews waiting here, so new material is next.',reflect:'A short recap from memory closes the session.'}[b.type];
+  return`<p class="mu">${msg}</p>${r('interest','Your interest')}${r('due','Reviews due')}${r('neglect','Time since last study')}`}
+function vToday(){ensurePlan();const p=S.tp;
+  if(!S.topics.length)return`<div class="card"><h2>Start with what you want to learn</h2><p class="mu">Add one or more topics, rate your interest, then write your own flashcards as you study. The plan builds itself from there.</p><button class="p" onclick="go('subjects')">Add a subject</button></div>`;
+  const dn=p.done.length;
+  return`<div class="card"><h2>Today · ${p.blocks.length*5} min</h2><p class="mu">${dn} of ${p.blocks.length} blocks done</p><div class="prog"><i style="width:${p.blocks.length?Math.round(dn/p.blocks.length*100):0}%"></i></div>`+
+  p.blocks.map((b,i)=>`<div class="blk ${p.done.includes(i)?'dn':''}"><div><span class="tag">${L[b.type]}</span><b>${esc(tn(b.tid))}</b> <span class="mu">· 5 min</span><details><summary>Why this?</summary>${why(b)}</details></div><button class="${p.done.includes(i)?'':'p'}" onclick="start(${i})">${p.done.includes(i)?'Redo':'Start'}</button></div>`).join('')+
+  `</div><button onclick="ensurePlan(true);draw()">Rebuild today’s plan</button>`}
+function vSess(){const b=S.tp.blocks[sess.i],name=esc(tn(b.tid));
+  if(sess.type==='retrieve'){const c=sess.q[sess.k];
+    if(!c)return`<div class="card big">All recalled for now.<br><br><button class="p" onclick="finish()">Finish block</button></div>`;
+    return`<div class="card"><p class="mu">${name} · card ${sess.k+1} of ${sess.q.length}</p><div class="big">${esc(c.q)}</div>`+
+    (sess.show?`<div class="card big" style="background:var(--ac2)">${esc(c.a)}</div><p class="mu">How did that go?</p><div class="row"><button onclick="rate(0)">Forgot</button><button onclick="rate(1)">Hard</button><button onclick="rate(2)">Good</button><button onclick="rate(3)">Easy</button></div>`:
+    `<p class="mu">Try to answer in your head first.</p><button class="p" onclick="sess.show=1;draw()">Show answer</button>`)+`</div>`}
+  if(sess.type==='learn')return vLesson(b);
+  return`<div class="card"><h2>Reflect</h2><p class="mu">Without notes, write what you remember from today. Gaps show you what to review.</p><textarea rows="5" placeholder="What do I remember?"></textarea><br><br><button class="p" onclick="finish()">Finish block</button></div>`}
+const cardForm=tid=>`<div class="row"><input id="cq" placeholder="Question"><input id="ca" placeholder="Answer"></div><br><button onclick="addCard(${tid})">Add card</button>`;
+function start(i){const b=S.tp.blocks[i];
+  sess={i,type:b.type,k:0,show:0,q:b.type==='retrieve'?S.cards.filter(c=>c.t===b.tid&&c.due<=today()).sort((a,b)=>a.due-b.due).slice(0,6):[]};
+  if(b.type==='retrieve'&&!sess.q.length)sess.type='learn';draw()}
+function rate(r){const c=sess.q[sess.k];c.box=r===0?0:Math.min(6,Math.max(0,c.box+[0,0,1,2][r]));c.due=today()+INT[c.box];save();sess.k++;sess.show=0;draw()}
+function finish(){const b=S.tp.blocks[sess.i];
+  if(!S.tp.done.includes(sess.i)){S.tp.done.push(sess.i);
+    if(sess.type==='learn'){const t=S.topics.find(x=>x.id===b.tid);t.st=(t.st||0)+1;if(t.st>=STEPS.length){t.st=0;t.ui=(t.ui||0)+1}}} // a learn block advances the lesson one step
+  S.last[b.tid]=today();save();sess=null;draw()}
+function addCard(tid){const q=$('#cq').value.trim(),a=$('#ca').value.trim();if(!q||!a)return;
+  S.cards.push({id:S.n++,t:tid,q,a,box:0,due:today()});save();$('#cq').value=$('#ca').value='';const o=$('#ok');if(o)o.textContent='Card added.'}
+function vSubjects(){return subChips()+`<div class="card"><h2>Add a subject</h2><div class="row"><input id="tn" placeholder="e.g. Linear algebra"><select id="tw">${[1,2,3,4,5].map(n=>`<option value="${n}" ${n==3?'selected':''}>Interest ${n}/5</option>`).join('')}</select>${subjSel('ts','general')}<button class="p" onclick="addTopic()">Add</button></div></div>`+
+  `<div class='grid'>`+byPri().filter(t=>!S.ui.sf||S.ui.sf==='all'||(t.sub||'general')===S.ui.sf).map(t=>{
+  return`<div class="card"><div class="row"><span class="tag">${esc(subjName(t.sub||'general'))}</span><b>${esc(t.name)}</b><button class="p" onclick="openSub(${t.id})">Open →</button><select onchange="setW(${t.id},this.value)">${[1,2,3,4,5].map(x=>`<option value="${x}" ${x==t.w?'selected':''}>Interest ${x}/5</option>`).join('')}</select><button onclick="delTopic(${t.id})">Delete</button></div><p class="mu">${nextLine(t)}</p></div>`}).join('')+'</div>'}
+function addTopic(){const n=$('#tn').value.trim();if(!n)return;S.topics.push({id:S.n++,name:n,w:+$('#tw').value,sub:$('#ts').value,units:[],ui:0,st:0});S.tp=null;save();draw()}
+function setW(id,v){S.topics.find(t=>t.id===id).w=+v;S.tp=null;save();draw()}
+function delTopic(id){if(!confirmDel(id))return}
+function confirmDel(id){S.topics=S.topics.filter(t=>t.id!==id);S.cards=S.cards.filter(c=>c.t!==id);S.tp=null;save();draw();return 1}
+const dl=d=>new Date(Date.now()+d*DAY).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const sum=bs=>{const m={};bs.forEach(x=>{(m[x.tid]=m[x.tid]||[]).push(x.type)});return m};
+function vWeek(){if(!S.topics.length)return vToday();const sim=simulate(7);
+  return`<div class="card"><h2>This week</h2><p class="mu">A forecast from the same engine. It assumes you finish each day’s recall blocks.</p>`+
+  sim.map((b,d)=>`<div class="blk"><b>${dl(d)}</b><div style="text-align:right">${Object.entries(sum(b)).map(([t,ty])=>`${esc(tn(+t))} <span class="mu">×${ty.length}</span>`).join('<br>')}</div></div>`).join('')+`</div>`}
+function vMonth(){if(!S.topics.length)return vToday();const sim=simulate(28);
+  return`<div class="card"><h2>This month</h2><p class="mu">Study blocks per topic in each week, forecast.</p>`+[0,1,2,3].map(w=>{const m={};sim.slice(w*7,w*7+7).flat().forEach(x=>m[x.tid]=(m[x.tid]||0)+1);
+  return`<div class="blk"><div><b>Week ${w+1}</b></div><div>${Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div class="mu">${esc(tn(+t))} <span class="bar" style="width:${n*6}px"></span> ${n}</div>`).join('')}</div></div>`}).join('')+`</div>`}
+function vEngine(){const w=S.w,sl=(k,n)=>`<p>${n}: <b id="w${k}">${w[k]}</b><input type="range" min="0" max="100" value="${w[k]}" oninput="setWt('${k}',this.value)"></p>`;
+  return`<div class="card"><h2>Tune the engine</h2><p class="mu">Change a weight and watch Today and Week reshape. Each score is a weighted blend of the three signals.</p>${sl('interest','Interest')}${sl('due','Reviews due')}${sl('neglect','Neglect')}<p>Minutes per day: <select onchange="S.minutes=+this.value;S.tp=null;save()">${[10,15,20,30,45,60].map(m=>`<option ${m==S.minutes?'selected':''}>${m}</option>`).join('')}</select></p></div>
+<div class="card"><h2>Research behind the rules</h2><p class="mu">Recall before new material: Roediger &amp; Karpicke (2006), Psychological Science 17(3), 249–255.</p><p class="mu">Spaced review intervals: Cepeda et al. (2006), Psychological Bulletin 132(3), 354–380. The exact intervals used here (1, 2, 4, 8… days) are a design choice, not a result from that paper.</p><p class="mu">Mixing topics: Rohrer &amp; Taylor (2007), Instructional Science 35, 481–498. That study used maths problems, so applying it to topics is an extrapolation.</p><p class="mu">Overview of which techniques hold up: Dunlosky et al. (2013), Psychological Science in the Public Interest 14(1), 4–58.</p></div>`}
+function setWt(k,v){S.w[k]=+v;$('#w'+k).textContent=v;S.tp=null;save()}
+const go=v=>{view=v;sess=null;draw()};
+function draw(){$('#gear').className=view==='settings'&&!sess?'on':'';$('#nav').innerHTML=tabList().map(([k,n])=>`<button class="${(view===k||(k==='subjects'&&view==='sub'))&&!sess?'on':''}" onclick="go('${k}')">${n}</button>`).join('');
+  $('#v').innerHTML=sess?vSess():{today:vToday,week:vWeek,month:vMonth,discover:vDiscover,subjects:vSubjects,sub:vSubject,notes:vNotes,sources:vSources,settings:vSettings,opener:vOpener,agenda:vAgenda,test:vTest}[view]();afterDraw()}
+applyUI();draw();
+</script></body></html>
